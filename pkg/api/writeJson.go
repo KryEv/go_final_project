@@ -23,17 +23,16 @@ type Response struct {
 	Error string `json:"error"`
 }
 
-func writeJsonId(w http.ResponseWriter, id int64, err error) {
+func writeJsonId(w http.ResponseWriter, id int64, statusCode int, err error) {
 
 	var response Response
 
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+	w.WriteHeader(statusCode)
 
 	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
 		response = Response{Error: err.Error()}
 	} else {
-		w.WriteHeader(http.StatusOK)
 		idResp := strconv.Itoa(int(id))
 		response = Response{ID: idResp}
 	}

@@ -59,7 +59,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		date   time.Time
 	)
 
-	date, err = time.Parse("20060102", dstart)
+	date, err = time.Parse(formatDate, dstart)
 	if err != nil {
 		return "", err
 	}
@@ -186,7 +186,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 						if afterNow(nextDate, now) {
 
-							return nextDate.Format("20060102"), nil
+							return nextDate.Format(formatDate), nil
 						}
 
 					}
@@ -217,7 +217,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 				if afterNow(nextDate, now) {
 
-					return nextDate.Format("20060102"), nil
+					return nextDate.Format(formatDate), nil
 				}
 
 			}
@@ -231,6 +231,6 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		return "", errors.New("Указан неверный формат repeat")
 	}
 
-	return date.Format("20060102"), nil
+	return date.Format(formatDate), nil
 
 }

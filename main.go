@@ -3,8 +3,8 @@ package main
 import (
 	"log"
 
-	"main.go/pkg/db"
-	"main.go/pkg/server"
+	"github.com/KryEv/go_final_project/pkg/db"
+	"github.com/KryEv/go_final_project/pkg/server"
 
 	"github.com/joho/godotenv"
 	_ "github.com/joho/godotenv/autoload"
@@ -23,6 +23,9 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+
+	// Отложенное закрытие БД
+	defer db.Close()
 
 	// Запуск сервера
 	server.Run()

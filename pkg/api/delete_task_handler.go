@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	"main.go/pkg/db"
+	"github.com/KryEv/go_final_project/pkg/db"
 )
 
 // Удаление задачи
@@ -13,14 +13,14 @@ func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 
 	if id == "" {
-		writeJsonId(w, 0, errors.New("Поле ID пустое"))
+		writeJsonId(w, 0, 400, errors.New("Поле ID пустое"))
 		return
 	}
 
 	err := db.DeleteTask(id)
 
 	if err != nil {
-		writeJsonId(w, 0, err)
+		writeJsonId(w, 0, 500, err)
 		return
 	}
 

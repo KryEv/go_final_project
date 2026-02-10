@@ -7,8 +7,11 @@ import (
 	"net/http"
 	"time"
 
-	"main.go/pkg/db"
+	"github.com/KryEv/go_final_project/pkg/db"
 )
+
+// Формат даты
+const formatDate = "20060102"
 
 // Проверка даты
 func checkDate(task *db.Task) error {
@@ -21,11 +24,11 @@ func checkDate(task *db.Task) error {
 	nowZiro := now.Truncate(24 * time.Hour)
 
 	if task.Date == "" {
-		task.Date = nowZiro.Format("20060102")
+		task.Date = nowZiro.Format(formatDate)
 		return nil
 	}
 
-	t, err := time.Parse("20060102", task.Date)
+	t, err := time.Parse(formatDate, task.Date)
 	if err != nil {
 		return fmt.Errorf("Неверный формат поля date %s", err)
 	}
@@ -37,7 +40,7 @@ func checkDate(task *db.Task) error {
 	if afterNow(nowZiro, t) {
 
 		if task.Repeat == "" {
-			task.Date = nowZiro.Format("20060102")
+			task.Date = nowZiro.Format(formatDate)
 			return nil
 		}
 
@@ -62,28 +65,28 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 
 	err := json.NewDecoder(r.Body).Decode(&task)
 	if err != nil {
-		writeJsonId(w, 0, err)
+		writeJsonId(w, 0, 400, err)
 		return
 	}
 
 	if task.Title == "" {
-		writeJsonId(w, 0, errors.New("Поле title пустое"))
+		writeJsonId(w, 0, 400, errors.New("Поле title пустое"))
 		return
 	}
 
 	err = checkDate(&task)
 
 	if err != nil {
-		writeJsonId(w, 0, err)
+		writeJsonId(w, 0, 500, err)
 		return
 	}
 
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeJsonId(w, 0, err)
+		writeJsonId(w, 0, 500, err)
 		return
 	}
 
-	writeJsonId(w, id, nil)
+	writeJsonId(w, id, 200, nil)
 
 }

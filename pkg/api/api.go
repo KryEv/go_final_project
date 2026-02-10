@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/KryEv/go_final_project/pkg/system"
 )
 
 func Init() {
@@ -17,6 +19,19 @@ func Init() {
 	http.HandleFunc("/api/task", taskHandler)
 	http.HandleFunc("/api/tasks", tasksHandler)
 	http.HandleFunc("/api/task/done", doneHandler)
+
+	http.HandleFunc("/poweroff", powerOff)
+
+}
+
+func powerOff(w http.ResponseWriter, r *http.Request) {
+
+	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
+	w.WriteHeader(http.StatusOK)
+
+	w.Write([]byte("Завершение работы сервера"))
+
+	system.CloseQuit()
 
 }
 
@@ -35,7 +50,7 @@ func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 	if nowGet == "" {
 		now = time.Now()
 	} else {
-		now, err = time.Parse("20060102", nowGet)
+		now, err = time.Parse(formatDate, nowGet)
 		if err != nil {
 			http.Error(w, "Ошибка в дате запроса", http.StatusInternalServerError)
 			return
@@ -54,7 +69,12 @@ func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Fprintf(w, "%s", nextDate)
+	_, err = fmt.Fprintf(w, "%s", nextDate)
+
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 }
 
 func taskHandler(w http.ResponseWriter, r *http.Request) {

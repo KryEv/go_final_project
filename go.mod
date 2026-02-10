@@ -1,4 +1,4 @@
-module main.go
+module github.com/KryEv/go_final_project
 
 go 1.24.5
 

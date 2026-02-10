@@ -18,16 +18,8 @@ func AddTask(task *Task) (int64, error) {
 
 	var id int64
 
-	db, err := sql.Open("sqlite", TODO_DBFILE)
-
-	if err != nil {
-		return 0, err
-	}
-
-	defer db.Close()
-
 	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (:date, :title, :comment, :repeat)`
-	res, err := db.Exec(query,
+	res, err := DB.Exec(query,
 		sql.Named("date", task.Date),
 		sql.Named("title", task.Title),
 		sql.Named("comment", task.Comment),
@@ -44,17 +36,9 @@ func Tasks(limit int) ([]*Task, error) {
 
 	var tasks []*Task
 
-	db, err := sql.Open("sqlite", TODO_DBFILE)
-
+	rows, err := DB.Query("SELECT id, date, title, comment, repeat FROM scheduler ORDER BY date DESC LIMIT ?;", limit)
 	if err != nil {
-		return []*Task{}, err
-	}
-
-	defer db.Close()
-
-	rows, err := db.Query("SELECT * FROM scheduler ORDER BY date DESC LIMIT ?;", limit)
-	if err != nil {
-		return []*Task{}, err
+		return nil, err
 	}
 
 	defer rows.Close()
@@ -65,15 +49,14 @@ func Tasks(limit int) ([]*Task, error) {
 		err := rows.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
 
 		if err != nil {
-			rows.Close()
-			return []*Task{}, err
+			return nil, err
 		}
 
 		tasks = append(tasks, task)
 	}
 
 	if err := rows.Err(); err != nil {
-		return []*Task{}, err
+		return nil, err
 	}
 
 	if len(tasks) == 0 {
@@ -88,16 +71,8 @@ func GetTask(id string) (*Task, error) {
 
 	task := Task{}
 
-	db, err := sql.Open("sqlite", TODO_DBFILE)
-
-	if err != nil {
-		return nil, err
-	}
-
-	defer db.Close()
-
-	row := db.QueryRow("SELECT * FROM scheduler WHERE ID = :id", sql.Named("id", id))
-	err = row.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
+	row := DB.QueryRow("SELECT * FROM scheduler WHERE ID = :id", sql.Named("id", id))
+	err := row.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
 
 	if err != nil {
 		return nil, err
@@ -110,16 +85,8 @@ func GetTask(id string) (*Task, error) {
 // Обновление параметров задачи в БД
 func UpdateTask(task *Task) error {
 
-	db, err := sql.Open("sqlite", TODO_DBFILE)
-
-	if err != nil {
-		return err
-	}
-
-	defer db.Close()
-
 	query := `UPDATE scheduler SET Date = :date, Title = :title, Comment = :comment, Repeat = :repeat WHERE ID = :id`
-	res, err := db.Exec(query, sql.Named("id", &task.ID),
+	res, err := DB.Exec(query, sql.Named("id", &task.ID),
 		sql.Named("date", &task.Date), sql.Named("title", &task.Title),
 		sql.Named("comment", &task.Comment), sql.Named("repeat", &task.Repeat))
 
@@ -142,15 +109,7 @@ func UpdateTask(task *Task) error {
 // Удаление задачи из БД
 func DeleteTask(id string) error {
 
-	db, err := sql.Open("sqlite", TODO_DBFILE)
-
-	if err != nil {
-		return err
-	}
-
-	defer db.Close()
-
-	res, err := db.Exec("DELETE FROM scheduler WHERE id = :id", sql.Named("id", id))
+	res, err := DB.Exec("DELETE FROM scheduler WHERE id = :id", sql.Named("id", id))
 
 	if err != nil {
 		return err
@@ -170,16 +129,8 @@ func DeleteTask(id string) error {
 // Обновление даты задачи после отметки о выполнении
 func UpdateDate(next string, id string) error {
 
-	db, err := sql.Open("sqlite", TODO_DBFILE)
-
-	if err != nil {
-		return err
-	}
-
-	defer db.Close()
-
 	query := `UPDATE scheduler SET Date = :date WHERE ID = :id`
-	res, err := db.Exec(query, sql.Named("id", id), sql.Named("date", next))
+	res, err := DB.Exec(query, sql.Named("id", id), sql.Named("date", next))
 
 	if err != nil {
 		return err

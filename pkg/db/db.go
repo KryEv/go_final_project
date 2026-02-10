@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"log"
 	"os"
 
 	"github.com/fatih/color"
@@ -21,36 +22,44 @@ CREATE TABLE scheduler (
 	creatIndexDate = "CREATE INDEX indexDate ON scheduler (date);"
 )
 
+var DB *sql.DB // БД
+
 var TODO_DBFILE = os.Getenv("TODO_DBFILE")
 
+// Проверка на наличие БД. Создание БД. Подключениек к БД.
 func Init() error {
+
+	var install bool
 
 	// Проверка на наличие БД
 	_, err := os.Stat(TODO_DBFILE)
-
-	var install bool
 
 	if err != nil {
 		install = true
 	}
 
-	db, err := sql.Open("sqlite", TODO_DBFILE)
+	DB, err = sql.Open("sqlite", TODO_DBFILE)
 
 	if err != nil {
 		return err
 	}
 
-	defer db.Close()
+	// Тест подключения к БД
+	err = DB.Ping()
+	if err != nil {
+		log.Fatal("DB not open") ////////////////////////////////////////////////
+		return err
+	}
 
 	if install == true {
 
-		_, err := db.Exec(creatTable)
+		_, err := DB.Exec(creatTable)
 
 		if err != nil {
 			return err
 		}
 
-		_, err = db.Exec(creatIndexDate)
+		_, err = DB.Exec(creatIndexDate)
 
 		if err != nil {
 			return err
@@ -62,4 +71,14 @@ func Init() error {
 
 	return nil
 
+}
+
+// Закрытие БД
+func Close() {
+
+	err := DB.Close()
+
+	if err != nil {
+		log.Printf("Ошибка при закрытии БД: %v", err)
+	}
 }
